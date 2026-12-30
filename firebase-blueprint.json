@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile for citizens and municipal authorities. Privileged RBAC roles are validated via /admins/{uid} and verified emails.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "ward": { "type": "string", "maxLength": 80 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "te"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted allowlist record granting municipal authority / administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["Authority", "Administrator"] },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 200 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Municipal department responsible for resolving specific categories of civic issues.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 400 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "active", "createdAt"]
+    },
+    "Officer": {
+      "title": "Officer",
+      "description": "Municipal field officer assigned to a department for complaint resolution.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "wardCoverage": { "type": "string", "maxLength": 120 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "designation", "departmentId", "departmentName", "active", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Civic issue complaint document containing core metadata, AI analysis summary, and assignment links.",
+      "type": "object",
+      "properties": {
+        "complaintCode": { "type": "string", "minLength": 8, "maxLength": 24, "pattern": "^CIV-[0-9]{4}-[A-Z0-9]{4,8}$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 5, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Road Potholes",
+            "Garbage Accumulation",
+            "Water Leakage",
+            "Damaged Roads",
+            "Drainage Problems",
+            "Street Lighting",
+            "Other Infrastructure"
+          ]
+        },
+        "description": { "type": "string", "minLength": 15, "maxLength": 2000 },
+        "severity": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Verified", "Assigned", "In Progress", "Resolved", "Rejected"]
+        },
+        "department": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "assignedDepartmentId": { "type": "string", "maxLength": 128 },
+        "assignedOfficerId": { "type": "string", "maxLength": 128 },
+        "assignedOfficerName": { "type": "string", "maxLength": 100 },
+        "locationText": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "ward": { "type": "string", "maxLength": 80 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "hasImage": { "type": "boolean" },
+        "hasResolutionImage": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "resolutionImageUrl": { "type": "string", "maxLength": 600 },
+        "sampleImageKey": { "type": "string", "maxLength": 64 },
+        "isSampleData": { "type": "boolean" },
+        "aiSuggestedCategory": { "type": "string", "maxLength": 64 },
+        "aiExplanation": { "type": "string", "maxLength": 600 },
+        "aiModel": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "resolvedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "complaintCode", "ownerId", "ownerName", "title", "category", "description",
+        "severity", "status", "department", "locationText", "hasImage", "isSampleData",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ComplaintUpdate": {
+      "title": "ComplaintUpdate",
+      "description": "Immutable status transition or official remark recorded under a complaint.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "authorRole": { "type": "string", "enum": ["Citizen", "Authority"] },
+        "message": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "newStatus": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Verified", "Assigned", "In Progress", "Resolved", "Rejected"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "authorId", "authorName", "authorRole", "message", "newStatus", "createdAt"]
+    },
+    "ComplaintMedia": {
+      "title": "ComplaintMedia",
+      "description": "Compressed fallback evidence thumbnail when Firebase Storage is unavailable.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["before", "after"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/webp", "image/png"] },
+        "sizeBytes": { "type": "number" },
+        "dataUrl": { "type": "string", "minLength": 32, "maxLength": 180000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "ownerId", "fileName", "mimeType", "sizeBytes", "dataUrl", "createdAt"]
+    },
+    "AiAnalysis": {
+      "title": "AiAnalysis",
+      "description": "Recorded Gemini multimodal image classification output linked to a complaint.",
+      "type": "object",
+      "properties": {
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "predictedCategory": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "isCivicIssue": { "type": "boolean" },
+        "isBlurryOrUnclear": { "type": "boolean" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "suggestedTitle": { "type": "string", "maxLength": 140 },
+        "suggestedDescription": { "type": "string", "maxLength": 2000 },
+        "suggestedUrgency": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "modelName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["complaintId", "ownerId", "predictedCategory", "isCivicIssue", "isBlurryOrUnclear", "explanation", "modelName", "createdAt"]
+    },
+    "DuplicateCandidate": {
+      "title": "DuplicateCandidate",
+      "description": "AI/geometric duplicate detection suggestion linking a new complaint to an existing nearby record.",
+      "type": "object",
+      "properties": {
+        "sourceComplaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceComplaintCode": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateComplaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateComplaintCode": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "candidateCategory": { "type": "string", "maxLength": 64 },
+        "candidateLocation": { "type": "string", "maxLength": 240 },
+        "distanceMeters": { "type": "number" },
+        "textSimilarity": { "type": "number" },
+        "combinedScore": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 500 },
+        "reviewStatus": { "type": "string", "enum": ["Pending", "Confirmed", "Dismissed"] },
+        "modelName": { "type": "string", "maxLength": 64 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sourceComplaintId", "sourceComplaintCode", "ownerId",
+        "candidateComplaintId", "candidateComplaintCode",
+        "combinedScore", "reason", "reviewStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification delivered to a citizen when a complaint status or remark changes.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "complaintCode": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "complaintId", "complaintCode", "title", "message", "read", "createdAt"]
+    },
+    "AuthorityAuditLog": {
+      "title": "AuthorityAuditLog",
+      "description": "Immutable audit trail recording every municipal authority action.",
+      "type": "object",
+      "properties": {
+        "authorityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorityName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["complaint", "duplicate", "department", "officer"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetLabel": { "type": "string", "maxLength": 120 },
+        "previousStatus": { "type": "string", "maxLength": 40 },
+        "newStatus": { "type": "string", "maxLength": 40 },
+        "remarks": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorityId", "authorityName", "action", "targetType", "targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Private user profiles." },
+    "/admins/{adminId}": { "schema": { "$ref": "AdminRecord" }, "description": "Authoritative RBAC admin allowlist." },
+    "/departments/{departmentId}": { "schema": { "$ref": "Department" }, "description": "Municipal departments." },
+    "/officers/{officerId}": { "schema": { "$ref": "Officer" }, "description": "Department officers." },
+    "/complaints/{complaintId}": { "schema": { "$ref": "Complaint" }, "description": "Civic issue complaints." },
+    "/complaints/{complaintId}/updates/{updateId}": { "schema": { "$ref": "ComplaintUpdate" }, "description": "Complaint timeline updates." },
+    "/complaintMedia/{mediaId}": { "schema": { "$ref": "ComplaintMedia" }, "description": "Compressed before/after photo fallback attachments." },
+    "/ai_analysis/{analysisId}": { "schema": { "$ref": "AiAnalysis" }, "description": "Gemini multimodal image analysis logs." },
+    "/duplicate_candidates/{candidateId}": { "schema": { "$ref": "DuplicateCandidate" }, "description": "Hybrid duplicate detection review queue." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "Notification" }, "description": "Citizen in-app notifications." },
+    "/authority_audit_logs/{logId}": { "schema": { "$ref": "AuthorityAuditLog" }, "description": "Immutable authority action audit trail." }
+  }
+}

@@ -1,0 +1,6 @@
+# Place your trained YOLOv11n weights file here as:
+#   yolo-service/models/best.pt
+#
+# Do NOT commit large secrets. If your repo has a file size limit on GitHub (>100 MB),
+# attach best.pt during deployment (Render Disk / Cloud Storage / Hugging Face) instead.
+# Note: YOLOv11n best.pt is typically ~5-6 MB, so it fits comfortably in GitHub.

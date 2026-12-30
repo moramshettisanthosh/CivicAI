@@ -1,0 +1,6 @@
+{
+  "name": "CivicAI",
+  "description": "AI-Powered Civic Issue Management System for citizens to report public infrastructure problems and municipal authorities to track and resolve them.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
